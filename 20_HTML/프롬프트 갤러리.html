@@ -182,6 +182,11 @@ main{padding:20px 24px 80px}
 .tag{background:var(--tb);color:var(--tf);border-radius:6px;padding:1px 8px;font-size:12px;display:inline-flex;align-items:center}
 .empty{text-align:center;color:var(--sub);padding:50px 0 10px}
 .empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
+#memoPanel{position:fixed;left:0;right:0;top:0;height:0;overflow:hidden;background:var(--card);box-shadow:0 12px 30px var(--shadow);z-index:60;display:flex;flex-direction:column;transition:height .2s}
+#memoPanel.open{height:min(640px,78vh)}
+#memoPanelBar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+#memoPanelBar span{font-weight:700;flex:1}
+#memoFrame{flex:1;border:0;width:100%}
 .overlay{position:fixed;inset:0;background:var(--overlay);display:none;align-items:flex-start;justify-content:center;padding:4vh 20px;overflow:auto;z-index:50}
 .overlay.open{display:flex}
 .modal{background:var(--card);border-radius:18px;width:100%;max-width:1180px;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative;display:flex;flex-direction:column}
@@ -348,6 +353,7 @@ pre.box,.memo,.varbox{border-radius:12px}
     <button class="btn" id="exportBtn">내보내기</button>
     <button class="btn" id="importBtn">불러오기</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <button class="btn" id="memoBtn">메모</button>
     <button class="btn primary" id="newBtn">+ 새 카드</button>
   </div>
   <div class="tabrow"><div class="tabs" id="tabs"></div></div>
@@ -370,6 +376,10 @@ pre.box,.memo,.varbox{border-radius:12px}
     <button class="iconbtn" id="lockBtn" aria-label="수정 잠금"></button>
     <button class="iconbtn" id="themeBtn" aria-label="라이트/다크 모드 전환"></button>
   </div>
+</div>
+<div id="memoPanel">
+  <div id="memoPanelBar"><span>메모장</span><button class="btn sm" id="memoCloseBtn">닫기</button></div>
+  <iframe id="memoFrame" src="memo.html" title="메모장"></iframe>
 </div>
 <main><div class="banner" id="migBanner" hidden><span id="migText"></span><span class="spacer"></span><button class="btn sm ghost" id="migGo">서버로 올리기</button><button class="btn sm" id="migSkip">무시</button></div><div class="board" id="board"></div>
 <div id="notesPage" hidden>
@@ -585,6 +595,16 @@ $('#lockBtn').onclick = async () => {
   if (unlocked) { lockNow(); toast('다시 잠갔어요'); }
   else await askPassword();
 };
+
+/* ---------- 메모장 패널 ---------- */
+function toggleMemo(open) {
+  const p = $('#memoPanel');
+  const on = open === undefined ? !p.classList.contains('open') : open;
+  p.classList.toggle('open', on);
+}
+$('#memoBtn').onclick = () => toggleMemo();
+$('#memoCloseBtn').onclick = () => toggleMemo(false);
+window.addEventListener('message', e => { if (e.data && e.data.memoWidget === 'toggle') toggleMemo(); });
 
 /* ---------- 공용 ---------- */
 let toastT;
