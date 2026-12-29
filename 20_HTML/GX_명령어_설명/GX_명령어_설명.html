@@ -19,7 +19,7 @@
     --in:#FBBF24; --in-bg:rgba(251,191,36,.07); --sub:#94A3B8; --muted:#94A3B8; --pink:#F43F5E; --pink2:#FB7185; --em:#10B981; --cy:#06B6D4; --cell-off:#1A2338;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25); --amber:#FBBF24;
   }
-  html { font-size:18px; }
+  html { font-size:20px; scrollbar-gutter:stable; }
   body { background:var(--bg); color:var(--text); font-family:Pretendard,'Pretendard Variable',-apple-system,'Segoe UI','Malgun Gothic',sans-serif; transition:background .25s,color .25s; }
   .mono { font-family:'JetBrains Mono',Consolas,'D2Coding',ui-monospace,monospace; }
   .surface { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); }
@@ -353,6 +353,46 @@
   .sec-ids { font-family:'JetBrains Mono',Consolas,monospace; font-size:.78rem; color:var(--muted); }
   .sec-go { margin-left:auto; font-size:.82rem; color:var(--muted); font-weight:700; }
   .sec-go:hover { color:var(--pink); }
+
+  /* ===== 팝업창 ===== */
+  html:has(dialog[open]) { overflow:hidden; }
+  dialog.win { padding:0; width:min(96vw,1700px); max-width:96vw; height:94vh; max-height:94vh; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text); box-shadow:0 14px 28px rgba(0,0,0,.35),0 0 8px rgba(0,0,0,.2); overflow:hidden; }
+  dialog.win[open] { display:flex; flex-direction:column; }
+  dialog.win:focus { outline:none; }
+  dialog.win::backdrop { background:rgba(2,6,23,.65); }
+  .dlg-hd { flex:none; display:flex; align-items:center; gap:.6rem; padding:.55rem .8rem; border-bottom:1px solid var(--border); background:var(--surface); }
+  .dlg-bd { flex:1; overflow:auto; padding:.8rem; }
+  .win-x { flex:none; width:40px; height:40px; margin-left:.3rem; border-radius:8px; border:1px solid var(--border); font-size:20px; line-height:1; color:var(--text); }
+  .win-x:hover { background:#c42b1c; border-color:#c42b1c; color:#fff; }
+
+  /* ===== ST 복사 ===== */
+  #stline { margin:0 0 .6rem; }
+  .stcopy { display:inline-flex; align-items:center; gap:.35rem; padding:.4rem .9rem; border-radius:8px; border:1px solid #107C41; background:#107C41; color:#fff; font-weight:700; font-size:.9rem; white-space:nowrap; }
+  .stcopy:hover { filter:brightness(1.12); }
+  .stcopy.done { background:#0A542C; border-color:#54B981; }
+
+  /* ===== 글자 크기, 버튼, 표 ===== */
+  .text-xs, .text-sm, .chip, .btn, .seg button, .stform, .sec-ids, .sec-n, .sec-go, .tag, .cell .l, .tok .tr, .tok .td, .howto, .legend { font-size:.9rem !important; line-height:1.4; }
+  .card-sub { font-size:1rem; }
+  .sheet, .sheet2 { font-size:1rem; }
+  .sheet2 th { font-size:1rem; }
+  .sheet th, .sheet2 th { background:#0E5C32 !important; color:#fff !important; border:1px solid var(--border); }
+  .sheet td, .sheet2 td { border:1px solid var(--border); }
+  .ibtn { border-color:var(--border); }
+  .ibtn.cursor-default { border-color:transparent; }
+  .chip.active, .ibtn.active { background:#107C41; border-color:#107C41; color:#fff; box-shadow:none; }
+  .ibtn.active .cap { color:#fff; }
+  .fbox { display:flex; align-items:center; gap:.25rem; }
+  .fbox button { height:2rem; min-width:2rem; padding:0 .4rem; border:1px solid var(--border); border-radius:8px; font-weight:800; font-size:.9rem; color:var(--text2); }
+  .fbox button:hover { background:var(--surface2); }
+
+  /* ===== 분류 접기 ===== */
+  .sec-h { position:sticky; top:4rem; z-index:5; background:var(--bg); padding:.3rem 0; }
+  .sec-fold { display:inline-flex; align-items:center; gap:.6rem; padding:.15rem .6rem; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .sec-fold .arr { display:inline-block; transition:transform .1s; }
+  .cat-sec.folded .arr { transform:rotate(-90deg); }
+  .cat-sec.folded .grid-cat { display:none; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -367,15 +407,12 @@
       <span class="font-extrabold text-base sm:text-lg tracking-tight truncate">MELSEC <span class="pink">명령어 시각화 도감</span></span>
     </button>
     <div class="flex items-center gap-1 sm:gap-2">
-      <div class="flex flex-col items-center">
-        <div class="flex items-center rounded-lg" style="border:1px solid var(--border)">
-          <button id="fontDec" class="px-2.5 py-1 font-bold text-sm text2 hover:opacity-70" title="글자 작게">A-</button>
-          <span class="w-px h-4" style="background:var(--border)"></span>
-          <button id="fontInc" class="px-2.5 py-1 font-bold text-base text2 hover:opacity-70" title="글자 크게">A+</button>
-        </div>
-        <span class="cap mt-1" id="fontCap">글자 100%</span>
+      <div class="fbox">
+        <button id="fontDec" title="글자 작게" aria-label="글자 작게">−</button>
+        <button id="fontCap" title="누르면 100%" style="min-width:3.6rem">100%</button>
+        <button id="fontInc" title="글자 크게" aria-label="글자 크게">+</button>
       </div>
-      <button id="themeBtn" class="ibtn" title="다크/라이트 전환"><span id="themeIcon"></span><span class="cap" id="themeCap">다크</span></button>
+      <button id="themeBtn" class="ibtn" title="밝게/어둡게" aria-label="밝게/어둡게"><span id="themeIcon"></span></button>
       <div class="ibtn cursor-default" id="syncBox" title="학습 메모·북마크·설정이 이 브라우저(localStorage)에 저장됩니다">
         <span class="relative inline-flex"><span id="syncIcon"></span><span class="sync-dot" id="syncDot"></span></span>
         <span class="cap" id="syncCap">동기화 완료</span>
@@ -385,6 +422,7 @@
 </header>
 
 <main id="main" class="wrap py-6"></main>
+<dialog id="simDlg" class="win" tabindex="-1"></dialog>
 
 <script>
 'use strict';
@@ -407,6 +445,9 @@ const IC = {
   shuffle:'<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
   info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  folds:'<path d="m7 20 5-5 5 5M7 4l5 5 5-5"/>',
+  unfolds:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
 };
 const icon = (n, cls='w-5 h-5', extra='') => `<svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${IC[n]}</svg>`;
 const gridIcon = n => {
@@ -2655,15 +2696,17 @@ const S = id => (simState[id] ??= (() => { const s = SIMS[id].init(); SIMS[id].c
    6. 렌더링
    ========================================================= */
 const $main = document.getElementById('main');
+const $dlg = document.getElementById('simDlg');
+let folded = {};
+try { folded = JSON.parse(localStorage.getItem('melsecDex.folded')) || {}; } catch (e) {}
 
 function applyGlobal() {
   const html = document.documentElement;
   html.classList.toggle('dark', state.theme === 'dark');
   html.classList.toggle('light', state.theme !== 'dark');
-  html.style.fontSize = (18 * state.fontScale) + 'px';
-  document.getElementById('fontCap').textContent = `글자 ${Math.round(state.fontScale * 100)}%`;
+  html.style.fontSize = (20 * state.fontScale) + 'px';
+  document.getElementById('fontCap').textContent = `${Math.round(state.fontScale * 100)}%`;
   document.getElementById('themeIcon').innerHTML = state.theme === 'dark' ? icon('moon') : icon('sun');
-  document.getElementById('themeCap').textContent = state.theme === 'dark' ? '다크' : '라이트';
 }
 
 const hasMemo = id => !!(state.memos[id] && state.memos[id].text && state.memos[id].text.trim());
@@ -2696,15 +2739,15 @@ function catalogHTML() {
   return `<section class="view-enter">
     <div class="mb-5">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">고급 명령어 <span class="pink">도감</span></h1>
-      <p class="text-sm muted mt-1">카드를 누르면 인터랙티브 시뮬레이터가 열립니다 · ${ORDER.length}개 명령어 (W3 = GX Works3 / iQ-R 매뉴얼 기준)</p>
+      <p class="text-sm muted mt-1">카드를 누르면 시뮬레이터 팝업창이 열립니다 · ${ORDER.length}개 명령어 (W3 = GX Works3 / iQ-R 매뉴얼 기준)</p>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
       <div class="flex flex-wrap gap-1.5 flex-1 min-w-0">${chips}</div>
-      <div class="flex items-center gap-1 surface rounded-xl px-1 py-0.5">${colBtns}</div>
+      <div class="flex items-center gap-1 surface rounded-xl px-1 py-0.5">${state.filter === 'all' ? `<button class="ibtn" data-foldall="1" title="모두 접기" aria-label="모두 접기">${icon('folds')}</button><button class="ibtn" data-foldall="0" title="모두 펼치기" aria-label="모두 펼치기">${icon('unfolds')}</button>` : ''}${colBtns}</div>
     </div>
     ${state.filter === 'all'
       ? CATS.filter(c => !['all', 'w3', 'marked'].includes(c.id)).map(c => { const ids = ORDER.filter(id => DEFS[id].cat === c.id); if (!ids.length) return '';
-          return `<section class="cat-sec"><div class="sec-h"><span class="sec-bar"></span><b>${c.label}</b><span class="sec-n">${ids.length}</span><span class="sec-ids">${ids.join(' · ')}</span><button class="sec-go" data-filter="${c.id}">이 분류만 →</button></div><div class="grid-cat" style="--cols:${state.cols}">${ids.map(cardHTML).join('')}</div></section>`; }).join('')
+          return `<section class="cat-sec ${folded[c.id]?'folded':''}"><div class="sec-h"><button class="sec-fold" data-fold="${c.id}" title="접기/펼치기" aria-expanded="${!folded[c.id]}"><span class="arr">▾</span><span class="sec-bar"></span><b>${c.label}</b></button><span class="sec-n">${ids.length}</span><span class="sec-ids">${ids.join(' · ')}</span><button class="sec-go" data-filter="${c.id}">이 분류만 →</button></div><div class="grid-cat" style="--cols:${state.cols}">${ids.map(cardHTML).join('')}</div></section>`; }).join('')
       : `<div class="grid-cat" style="--cols:${state.cols}">${list.map(cardHTML).join('') || empty}</div>`}
   </section>`;
 }
@@ -2761,6 +2804,29 @@ function tokInfo(id) {
 function ladTokens(id) {
   return tokInfo(id).map(o => `<div class="tok ${o.k}"><div class="tv">${esc(o.t)}</div><div class="tr">${o.role}</div><div class="td">${o.desc}</div></div>`).join('');
 }
+/** 복사용 ST: GX Works에 바로 붙여넣는 형태 (EN 자리에 X0, ENO 생략) */
+function stText(id) {
+  const info = tokInfo(id), s = S(id), d = typeof STDEF[id] === 'function' ? STDEF[id](s) : STDEF[id];
+  if (!d) return '';
+  return `${stName(info[0].t)}(${['X0', ...d[1].map(i => info[i + 1].t)].join(', ')});`;
+}
+/** 내용이 바뀔 때만 다시 그림 (자동 스캔 중에도 복사 버튼이 눌리도록) */
+function updateST(id) {
+  const el = document.getElementById('stline'); if (!el) return;
+  const html = stHTML(id);
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
+}
+async function copyST(btn) {
+  const text = stText(btn.dataset.stcopy); let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; $dlg.appendChild(ta); ta.select();
+    ok = document.execCommand('copy'); ta.remove();
+  }
+  btn.classList.toggle('done', ok);
+  btn.querySelector('span').textContent = ok ? '복사됨' : '복사 실패';
+  setTimeout(() => { btn.classList.remove('done'); btn.querySelector('span').textContent = 'ST 복사'; }, 1500);
+}
 /** ST(구조화 텍스트) 표기: 매뉴얼의 ENO:=명령(EN, …) 형식, 오퍼랜드 순서는 ST 기준 */
 function stHTML(id) {
   const info = tokInfo(id), s = S(id), d = typeof STDEF[id] === 'function' ? STDEF[id](s) : STDEF[id];
@@ -2768,7 +2834,7 @@ function stHTML(id) {
   const name = stName(info[0].t), ops = info.slice(1), [form, order, extra] = d;
   const args = order.map(i => `<span class="st-${ops[i].k}">${esc(ops[i].t)}</span>`).join('<span class="st-p">, </span>');
   const same = order.every((v, i) => v === i);
-  return `<span class="stlab">ST</span><code class="stcode">ENO:=<b class="st-cmd">${name}</b>(<span class="st-en">EN</span><span class="st-p">, </span>${args});</code><span class="stform">형식: ENO:=${name}(EN,${form}); · EN = 실행 조건(X0)${same ? '' : ' · <b class="pink2">래더와 오퍼랜드 순서가 다름</b>'}${extra ? ' · ' + extra : ''}</span>`;
+  return `<span class="stlab">ST</span><code class="stcode">ENO:=<b class="st-cmd">${name}</b>(<span class="st-en">EN</span><span class="st-p">, </span>${args});</code><button type="button" class="stcopy" data-stcopy="${id}" title="${esc(stText(id))} 복사">${icon('copy','w-4 h-4')}<span>ST 복사</span></button><span class="stform">복사되는 코드: <b class="mono">${esc(stText(id))}</b> · 형식: ENO:=${name}(EN,${form}); · EN = 실행 조건(X0)${same ? '' : ' · <b class="pink2">래더와 오퍼랜드 순서가 다름</b>'}${extra ? ' · ' + extra : ''}</span>`;
 }
 /** 숫자 칸 옆에 항상 보이는 ▲▼ 버튼 */
 function enhanceNums(root) {
@@ -2789,12 +2855,10 @@ function simHTML() {
   const id = state.current, d = DEFS[id], i = ORDER.indexOf(id);
   const prev = ORDER[(i - 1 + ORDER.length) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
   const memo = state.memos[id] || { text:'', updated:null }, bm = !!state.bookmarks[id], open = !!state.memoOpen;
-  return `<section class="view-enter">
-    <nav class="flex items-center gap-3 mb-3">
-      <button class="btn flex-none" data-nav="back">${icon('back','w-4 h-4')}<span class="hidden sm:inline">도감으로</span></button>
+  return `<header class="dlg-hd">
       <div class="min-w-0 flex-1 text-left">
         <h1 class="text-xl sm:text-2xl font-extrabold truncate"><span class="pink">${id}</span><span class="muted font-semibold"> : </span><span class="pink2">${d.sub}</span></h1>
-        <div class="text-xs muted mt-0.5">${d.w3 ? '<b class="cy">GX Works3 · iQ-R 매뉴얼 기준</b> · ' : ''}${CAT_LABEL[d.cat]} · ${i+1} / ${ORDER.length} · <kbd>←</kbd> <kbd>→</kbd> 이동, <kbd>Esc</kbd> 도감</div>
+        <div class="text-xs muted mt-0.5">${d.w3 ? '<b class="cy">GX Works3 · iQ-R 매뉴얼 기준</b> · ' : ''}${CAT_LABEL[d.cat]} · ${i+1} / ${ORDER.length} · <kbd>←</kbd> <kbd>→</kbd> 이동, <kbd>Esc</kbd> 닫기</div>
       </div>
       <div class="flex items-center gap-1 flex-none">
         <button class="ibtn ${open ? 'active' : ''} relative" data-memo-toggle="1" title="내 학습 메모 열기/접기">${icon('pen','w-4 h-4')}<span class="cap">메모</span>${memo.text.trim() ? '<span class="mdot"></span>' : ''}</button>
@@ -2802,7 +2866,9 @@ function simHTML() {
         <button class="ibtn" data-nav="prev" title="이전 명령어: ${prev}">${icon('left')}<span class="cap">${prev}</span></button>
         <button class="ibtn" data-nav="next" title="다음 명령어: ${next}">${icon('right')}<span class="cap">${next}</span></button>
       </div>
-    </nav>
+      <button type="button" class="win-x" data-nav="back" title="닫기" aria-label="닫기">✕</button>
+    </header>
+    <div class="dlg-bd">
     <div class="memo-body surface rounded-xl mb-3 p-3 ${open ? '' : 'hidden'}" style="border-color:var(--pink2)">
       <div class="flex items-center gap-2 mb-2 font-bold"><span class="pink">${icon('pen','w-5 h-5')}</span>내 학습 메모 <span class="text-xs muted font-normal">자동 저장 · 오른쪽 위 [메모] 버튼으로 접기</span></div>
       <textarea class="memo" id="memo" placeholder="${id} 명령어에 대해 배운 점, 현장 적용 메모 등을 적어 두세요. 자동으로 저장됩니다.">${esc(memo.text)}</textarea>
@@ -2814,8 +2880,9 @@ function simHTML() {
     <div class="surface rounded-xl px-4 py-2.5 mb-3 flex gap-2.5 items-start text2 leading-relaxed">
       <span class="pink flex-none mt-0.5">${icon('book','w-5 h-5')}</span><div><b class="pink mr-1.5">동작</b>${d.summary} <span class="muted text-sm">· ${d.note}</span></div>
     </div>
+    <div class="stline" id="stline"></div>
     <div class="surface rounded-2xl p-3" id="stage"></div>
-  </section>`;
+    </div>`;
 }
 
 /** 래더 렁(크게) + ① 입력 | ② 실행 | ③ 결과 */
@@ -2841,7 +2908,6 @@ function stageHTML(id) {
       <div class="wire w1"></div><div class="rail"></div>
     </div>
     <div class="flex flex-wrap gap-3 px-2 pb-2 text-xs font-bold"><span class="legend" style="color:var(--pink)"><i style="background:var(--pink)"></i>명령어</span><span class="legend" style="color:var(--in)"><i style="background:var(--in)"></i>소스 (읽는 곳)</span><span class="legend cy"><i style="background:var(--cy)"></i>목적지 (쓰는 곳)</span><span class="legend em"><i style="background:var(--em)"></i>개수·설정값</span></div>
-    <div class="stline" id="stline">${stHTML(id)}</div>
     <div class="flowgrid">
       <section class="fcol col-in" id="colIn"><div class="col-head"><span class="step">1</span>입력<small>노란 칸 · 숫자 · 슬라이더를 바꾸세요</small></div></section>
       <section class="fcol col-run">
@@ -2867,6 +2933,7 @@ function fillStage() {
   });
   if (!cw.children.length) cw.remove();
   enhanceNums(st);
+  updateST(id);
 }
 
 const fmtTime = ts => { const d = new Date(ts), p = n => String(n).padStart(2,'0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
@@ -2874,8 +2941,21 @@ const fmtTime = ts => { const d = new Date(ts), p = n => String(n).padStart(2,'0
 function render() {
   applyGlobal();
   stopHold();
-  $main.innerHTML = state.view === 'sim' ? simHTML() : catalogHTML();
-  if (state.view === 'sim') { fillStage(); const s0 = S(state.current); if (s0.enter) s0.enter = 0; }
+  const y = window.scrollY, wasOpen = $dlg.open, lastId = $dlg.dataset.id;
+  $main.innerHTML = catalogHTML();
+  if (wasOpen) $main.firstElementChild.classList.remove('view-enter');
+  window.scrollTo(0, y);
+  if (state.view === 'sim') {
+    const top = $dlg.querySelector('.dlg-bd')?.scrollTop || 0;
+    $dlg.innerHTML = simHTML(); $dlg.dataset.id = state.current;
+    if (!$dlg.open) { $dlg.showModal(); $dlg.focus(); }
+    fillStage(); const s0 = S(state.current); if (s0.enter) s0.enter = 0;
+    $dlg.querySelector('.dlg-bd').scrollTop = wasOpen && lastId === state.current ? top : 0;
+    if (wasOpen && lastId !== state.current) $dlg.focus();
+  } else if (wasOpen) {
+    $dlg.close(); $dlg.innerHTML = '';
+    $main.querySelector(`[data-open="${lastId}"]`)?.focus({ preventScroll:true });
+  }
   syncAuto();
 }
 /* 스캔 반복이 필요한 명령어(MTR, DSORTD, RAMPQ, ROTC, PWM, DATE 시계)용 자동 스캔 타이머 */
@@ -2900,23 +2980,28 @@ function renderResult() {
   const id = state.current, sim = SIMS[id], s = S(id), box = document.getElementById('simResult');
   if (!box || !sim.result) return renderStage();
   box.outerHTML = sim.result(s);
-  const lb = document.getElementById('ladbox'); if (lb) lb.innerHTML = ladTokens(id); const sl = document.getElementById('stline'); if (sl) sl.innerHTML = stHTML(id);
+  const lb = document.getElementById('ladbox'); if (lb) lb.innerHTML = ladTokens(id); updateST(id);
 }
 
 /* =========================================================
    7. 네비게이션 (해시 라우팅 → 브라우저 뒤로가기 지원)
    ========================================================= */
+let pushed = false; // 도감에서 팝업을 열었는지 (닫을 때 뒤로가기)
 function go(view, id) {
   const hash = view === 'sim' ? '#/' + id : '#/';
-  if (location.hash !== hash) location.hash = hash; else syncFromHash();
+  if (location.hash === hash) return syncFromHash();
+  if (view === 'sim') {
+    if (state.view === 'sim') location.replace(hash); else { pushed = true; location.hash = hash; }
+  } else if (pushed) { pushed = false; history.back(); }
+  else location.replace(hash);
 }
 function syncFromHash() {
   const prevSim = state.view === 'sim' ? state.current : null;
   const m = location.hash.match(/^#\/([A-Z0-9]+)$/);
   if (m && SIMS[m[1]]) { state.view = 'sim'; state.current = m[1]; }
-  else state.view = 'catalog';
+  else { state.view = 'catalog'; pushed = false; }
   if (prevSim && !(state.view === 'sim' && state.current === prevSim)) { stopHold(); forceOff(prevSim); }
-  Store.save(); render(); window.scrollTo({ top:0, behavior:'smooth' });
+  Store.save(); render();
 }
 window.addEventListener('hashchange', syncFromHash);
 
@@ -2961,11 +3046,18 @@ function stopHold() {
 }
 window.addEventListener('blur', stopHold);
 
-$main.addEventListener('click', e => {
+document.addEventListener('click', e => {
   const t = e.target;
   const ns = t.closest('#stage [data-step]');
   if (ns) { const inp = ns.closest('.nw').querySelector('input'); const mn = inp.min !== '' ? +inp.min : -Infinity, mx = inp.max !== '' ? +inp.max : Infinity;
     const stp = +inp.step || 1; inp.value = +clamp((+inp.value || 0) + (+ns.dataset.step) * stp, mn, mx).toFixed(6); inp.dispatchEvent(new Event('input', { bubbles:true })); return; }
+  const cp = t.closest('[data-stcopy]');
+  if (cp) return copyST(cp);
+  const fd = t.closest('[data-fold]');
+  if (fd) { const k = fd.dataset.fold; folded[k] = !folded[k]; localStorage.setItem('melsecDex.folded', JSON.stringify(folded));
+    fd.closest('.cat-sec').classList.toggle('folded', folded[k]); fd.setAttribute('aria-expanded', !folded[k]); return; }
+  const fdAll = t.closest('[data-foldall]');
+  if (fdAll) { CATS.forEach(c => folded[c.id] = fdAll.dataset.foldall === '1'); localStorage.setItem('melsecDex.folded', JSON.stringify(folded)); return render(); }
   const mt = t.closest('[data-memo-toggle]');
   if (mt) { state.memoOpen = !state.memoOpen; Store.save(); document.querySelector('.memo-body')?.classList.toggle('hidden', !state.memoOpen);
     mt.classList.toggle('active', state.memoOpen); if (state.memoOpen) document.getElementById('memo')?.focus(); return; }
@@ -2994,7 +3086,7 @@ $main.addEventListener('click', e => {
     sim.act?.call(sim, s, act, a); sim.compute?.(s); renderStage();
   }
 });
-$main.addEventListener('pointerdown', e => {
+document.addEventListener('pointerdown', e => {
   const h = e.target.closest('#stage [data-hold]');
   if (h) { e.preventDefault(); startHold(); return; }
   const ag = e.target.closest('#stage [data-angsvg]');
@@ -3046,11 +3138,11 @@ $main.addEventListener('pointerdown', e => {
     window.addEventListener('pointermove', upd); window.addEventListener('pointerup', up);
   }
 });
-$main.addEventListener('keydown', e => {
+document.addEventListener('keydown', e => {
   const card = e.target.closest('[data-open]');
   if (card && (e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); go('sim', card.dataset.open); }
 });
-$main.addEventListener('input', e => {
+document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'memo') return onMemo(t);
   const inp = t.closest('#stage [data-in]'); if (!inp) return;
@@ -3060,7 +3152,7 @@ $main.addEventListener('input', e => {
   document.querySelectorAll(peerSel).forEach(x => { if (x !== inp && inp.value !== '' && inp.value !== '-') x.value = inp.value; });
   if (r === 'render') renderStage(); else if (r === 'result') renderResult();
 });
-$main.addEventListener('change', e => {
+document.addEventListener('change', e => {
   const sel = e.target.closest('#stage [data-chg]'); if (!sel) return;
   const id = state.current, sim = SIMS[id], s = S(id);
   sim.change?.call(sim, s, sel.dataset.chg, sel); sim.compute?.(s); renderStage();
@@ -3088,12 +3180,19 @@ document.addEventListener('keydown', e => {
   const i = ORDER.indexOf(state.current);
   if (e.key === 'ArrowRight') go('sim', ORDER[(i + 1) % ORDER.length]);
   if (e.key === 'ArrowLeft') go('sim', ORDER[(i - 1 + ORDER.length) % ORDER.length]);
-  if (e.key === 'Escape') go('catalog');
+  if (e.key === 'Escape') { e.preventDefault(); go('catalog'); }
 });
+
+/* 팝업: 입력칸에서 Esc, 바깥 어두운 곳 클릭 → 닫기 */
+$dlg.addEventListener('cancel', e => { e.preventDefault(); go('catalog'); });
+let downOnBack = false;
+$dlg.addEventListener('pointerdown', e => { downOnBack = e.target === $dlg; });
+$dlg.addEventListener('click', e => { if (downOnBack && e.target === $dlg) go('catalog'); });
 
 /* 헤더 */
 document.getElementById('fontDec').onclick = () => { state.fontScale = Math.max(.8, +(state.fontScale - .1).toFixed(2)); Store.save(); applyGlobal(); };
 document.getElementById('fontInc').onclick = () => { state.fontScale = Math.min(1.6, +(state.fontScale + .1).toFixed(2)); Store.save(); applyGlobal(); };
+document.getElementById('fontCap').onclick = () => { state.fontScale = 1; Store.save(); applyGlobal(); };
 document.getElementById('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; Store.save(); applyGlobal(); };
 document.getElementById('homeBtn').onclick = () => go('catalog');
 document.getElementById('syncIcon').innerHTML = icon('cloud');
@@ -3101,7 +3200,7 @@ window.addEventListener('storage', e => { if (e.key === STORE_KEY) { state = Sto
 
 /* 시작 */
 if (location.hash.match(/^#\/[A-Z0-9]+$/)) syncFromHash();
-else { if (state.view === 'sim') location.replace('#/' + state.current); render(); }
+else { state.view = 'catalog'; render(); }
 setSync('ok');
 Sync.pull(true);
 window.addEventListener('focus', () => Sync.pull());
